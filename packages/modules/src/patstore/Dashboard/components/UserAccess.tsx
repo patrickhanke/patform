@@ -39,6 +39,8 @@ const UserAccess = () => {
 		[userRole?.access, modules]
 	);
 
+	console.log(items);
+
 	if (items.length === 0) return null;
 
 	return (

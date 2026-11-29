@@ -66,8 +66,6 @@ const AppModuleEditPages = ({
 		]
 	});
 
-	console.log(users);
-
 	const { data: records } = useFindData({
 		objectName: className || "",
 		fields: ["objectId", "title", "label"],

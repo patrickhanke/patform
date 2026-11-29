@@ -24,12 +24,15 @@ const useTableColumns = ({
 						columnKey="name"
 						isEditable
 						value={row.name}
-						onChange={async (value) => {
+						onChange={async (key, value) => {
 							await updateData({
 								className: "Property",
 								objectId: row.objectId,
 								updateObject: {
-									name: value
+									[key]: value
+								},
+								afterSaveHandler: () => {
+									refetchProperties();
 								},
 								onError: () => {
 									console.log("error");
