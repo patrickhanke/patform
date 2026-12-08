@@ -120,7 +120,7 @@ const UnionAssignment: FC<{
 				<h3>Spieler:innen der Spielgemeinschaft</h3>
 				<button
 					type="button"
-					className="full_button sm light"
+					className="full_button sm primary"
 					onClick={openModal}
 				>
 					Spieler:innen auswählen

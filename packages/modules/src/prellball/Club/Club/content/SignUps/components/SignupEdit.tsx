@@ -161,7 +161,7 @@ const SignupEdit: FC<{
 					</div>
 					<button
 						type="button"
-						className="full_button sm secondary"
+						className="full_button sm primary"
 						onClick={() => setPanel("players")}
 					>
 						Spieler:innen auswählen

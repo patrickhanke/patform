@@ -53,6 +53,7 @@ const TableColumnEditTeam: FC<TableColumnEditTeamProps> = ({
 				isOpen={editTeam}
 				header="Felder bearbeiten"
 				showSecondaryContent={true}
+				preventClickOutside
 				secondaryContent={
 					<Editor
 						label="Team Beschreibung"
