@@ -30,14 +30,14 @@ export type ContentBlockFlexStyle = {
 /**
  * Declarative style key on every content block.
  * - padding / margin: text, button, image, section
- * - backgroundColor: ColorSelect tokens
+ * - backgroundColor: CSS color string (hex/rgb) or legacy ColorSelect tokens
  * - color: CSS color string (hex/rgb) or legacy ColorSelect tokens
  * - flex: layout blocks
  */
 export type ContentBlockStyle = {
 	padding?: SpacingScale;
 	margin?: SpacingScale;
-	backgroundColor?: ColorValues;
+	backgroundColor?: ColorValues | string;
 	color?: ColorValues | string;
 	flex?: ContentBlockFlexStyle;
 };

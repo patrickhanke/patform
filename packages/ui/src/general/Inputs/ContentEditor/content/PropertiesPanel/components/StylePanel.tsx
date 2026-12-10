@@ -1,14 +1,9 @@
 "use client";
 
-import { useState } from "react";
-import { Modal, ColorSelect } from "@repo/ui";
 import ColorPicker from "../../../../ColorPicker/ColorPicker";
-import colors from "../../../../ColorSelect/constants/colors";
-import type { ColorValues } from "../../../../ColorSelect/types";
 import type { ContentBlock } from "../../../ContentEditor";
 import {
 	SPACING_OPTIONS,
-	COLOR_HEX,
 	blockSupportsSizing,
 	resolveColor,
 	type ContentBlockStyle,
@@ -34,110 +29,21 @@ const JUSTIFY_CONTENT: { value: FlexJustifyContent; label: string }[] = [
 	{ value: "space-evenly", label: "Space evenly" }
 ];
 
-function colorLabel(value?: ColorValues) {
-	if (!value) return null;
-	return colors.find((c) => c.value === value)?.label || value;
-}
-
-function ColorField({
+function StyleColorField({
 	label,
 	value,
-	onChange,
-	onClear
-}: {
-	label: string;
-	value?: ColorValues;
-	onChange: (color: ColorValues) => void;
-	onClear: () => void;
-}) {
-	const [isOpen, setIsOpen] = useState(false);
-	const [draft, setDraft] = useState<ColorValues>(value || "blue");
-
-	const openModal = () => {
-		setDraft(value || "blue");
-		setIsOpen(true);
-	};
-
-	return (
-		<>
-			<div className="property-group">
-				<label className="property-label">{label}</label>
-				<div className="style-color-trigger">
-					<button
-						type="button"
-						className="property-select style-color-button"
-						onClick={openModal}
-					>
-						{value ? (
-							<span className="style-color-button-inner">
-								<span
-									className="style-color-swatch"
-									style={{
-										backgroundColor: COLOR_HEX[value]
-									}}
-								/>
-								{colorLabel(value)}
-							</span>
-						) : (
-							"Farbe wählen"
-						)}
-					</button>
-					{value && (
-						<button
-							type="button"
-							className="property-clear-btn"
-							onClick={onClear}
-						>
-							Entfernen
-						</button>
-					)}
-				</div>
-			</div>
-
-			<Modal
-				header={label}
-				isOpen={isOpen}
-				cancelButtonHandler={() => setIsOpen(false)}
-				confirmButtonHandler={() => {
-					onChange(draft);
-					setIsOpen(false);
-				}}
-				confirmButtonText="Übernehmen"
-				cancelButtonText="Abbrechen"
-				styles={{ minHeight: "280px" }}
-			>
-				<div className="style-color-modal">
-					<p className="style-color-modal-hint">
-						Wähle eine Farbe aus der Liste.
-					</p>
-					<ColorSelect value={draft} onChange={setDraft} />
-					{draft && (
-						<div className="style-color-modal-preview">
-							<span
-								className="style-color-swatch style-color-swatch--lg"
-								style={{ backgroundColor: COLOR_HEX[draft] }}
-							/>
-							<span>{colorLabel(draft)}</span>
-						</div>
-					)}
-				</div>
-			</Modal>
-		</>
-	);
-}
-
-function TextColorField({
-	label,
-	value,
+	fallback,
 	onChange,
 	onClear
 }: {
 	label: string;
 	value?: string;
+	/** Color shown in the picker while no value is set */
+	fallback: string;
 	onChange: (color: string) => void;
 	onClear: () => void;
 }) {
-	const cssColor = resolveColor(value) || "#333333";
+	const cssColor = resolveColor(value) || fallback;
 
 	return (
 		<div className="property-group">
@@ -185,17 +91,19 @@ const StylePanel = ({
 
 	return (
 		<div className="style-panel">
-			<ColorField
+			<StyleColorField
 				label="Hintergrundfarbe"
 				value={style.backgroundColor}
+				fallback="#ffffff"
 				onChange={(color) => patch({ backgroundColor: color })}
 				onClear={() => clearKey("backgroundColor")}
 			/>
 
 			{selectedBlock.type !== "text" && (
-				<TextColorField
+				<StyleColorField
 					label="Textfarbe"
 					value={style.color}
+					fallback="#333333"
 					onChange={(color) => patch({ color })}
 					onClear={() => clearKey("color")}
 				/>
