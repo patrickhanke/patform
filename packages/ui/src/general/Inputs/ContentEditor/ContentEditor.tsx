@@ -305,9 +305,6 @@ export default function ContentEditor({
 		return cloneBlocksWithNewIds(content);
 	};
 
-	const isContainerId = (id: string) =>
-		id === "canvas" || id.startsWith("column-");
-
 	const customCollisionDetection: CollisionDetection = (args) => {
 		const pointerCollisions = pointerWithin(args);
 		const collisions = pointerCollisions.length
@@ -318,26 +315,26 @@ export default function ContentEditor({
 			return closestCenter(args);
 		}
 
-		// Blocks win over the containers wrapping them, so sorting previews and
-		// drops between blocks stay possible. Smallest rect = deepest block.
-		const blockCollisions = collisions.filter(
-			(collision) => !isContainerId(collision.id.toString())
+		// The deepest droppable wins (smallest rect). Blocks beat the canvas,
+		// and layout/section columns compete with blocks: a column is smaller
+		// than the layout block wrapping it (so empty columns accept drops),
+		// while a block inside a column is smaller than the column (so sorting
+		// between blocks still works).
+		const candidates = collisions.filter(
+			(collision) => collision.id.toString() !== "canvas"
 		);
-		if (blockCollisions.length > 0) {
+		if (candidates.length > 0) {
 			const rectArea = (collision: Collision) => {
 				const rect = args.droppableRects.get(collision.id);
 				return rect ? rect.width * rect.height : Infinity;
 			};
-			const deepest = blockCollisions.reduce((smallest, collision) =>
+			const deepest = candidates.reduce((smallest, collision) =>
 				rectArea(collision) < rectArea(smallest) ? collision : smallest
 			);
 			return [deepest];
 		}
 
-		const columnCollision = collisions.find((collision) =>
-			collision.id.toString().startsWith("column-")
-		);
-		return columnCollision ? [columnCollision] : collisions;
+		return collisions;
 	};
 
 	const ensureSectionChildren = (layoutOrSection: ContentBlock) => {
@@ -487,6 +484,17 @@ export default function ContentEditor({
 				})();
 
 			if (!target) return;
+
+			// Never drop a container into its own columns
+			if (
+				!activeIdStr.startsWith("sidebar-") &&
+				!activeIdStr.startsWith("template-")
+			) {
+				const moving = findBlockById(newBlocks, activeIdStr);
+				if (moving?.children && findBlockById([moving], layoutId)) {
+					return;
+				}
+			}
 
 			// Disallow nesting sections inside columns / other sections
 			if (activeIdStr === "sidebar-section") {

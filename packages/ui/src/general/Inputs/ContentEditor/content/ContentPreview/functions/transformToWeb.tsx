@@ -245,7 +245,7 @@ const renderLayoutBlock = (block: ContentBlock): React.ReactNode => {
 	if (!block.children || block.children.length === 0) return null;
 
 	const columns = block.config?.columns || "50/50";
-	const columnWidths = columns.split("/").map((w) => `${w}%`);
+	const columnWidths = columns.split("/").map((w) => Number(w) || 1);
 	const { style, className } = resolveBlockStyle(block.style, {
 		includeSizing: false,
 		includeFlex: true,
@@ -257,7 +257,8 @@ const renderLayoutBlock = (block: ContentBlock): React.ReactNode => {
 			key={block.id}
 			className={className || undefined}
 			style={{
-				gap: style.gap || "1rem",
+				display: "flex",
+				gap: "1rem",
 				...style
 			}}
 		>
@@ -265,7 +266,8 @@ const renderLayoutBlock = (block: ContentBlock): React.ReactNode => {
 				<div
 					key={`${block.id}-col-${index}`}
 					style={{
-						flex: `0 0 ${columnWidths[index] || "auto"}`,
+						// Proportional grow so the gap doesn't overflow the row
+						flex: `${columnWidths[index] ?? 1} 1 0`,
 						minWidth: 0
 					}}
 				>

@@ -32,7 +32,12 @@ export const resolveBlockStyle = (
 	const classNames: string[] = [];
 
 	if (!blockStyle) {
-		return { style, className: "" };
+		// Layout blocks must stay flex containers even without a style object
+		if (includeFlex) {
+			style.display = "flex";
+			classNames.push("ce-flex");
+		}
+		return { style, className: classNames.join(" ") };
 	}
 
 	if (includeColors) {

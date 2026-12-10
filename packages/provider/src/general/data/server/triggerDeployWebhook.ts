@@ -92,7 +92,7 @@ const loadProject = async (
 // Which deploy hook runs depends on the project loaded for this request.
 // A project switch therefore selects a different webhook. URLs stay on the server.
 const dispatchWebhook = async (project: ProjectRef, objectClass: string) => {
-	if (objectClass === "User") {
+	if (objectClass === "User" || objectClass === "Email") {
 		return;
 	}
 
