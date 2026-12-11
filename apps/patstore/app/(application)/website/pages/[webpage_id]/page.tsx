@@ -3,7 +3,12 @@ import { cookies } from "next/headers";
 // import { fetchFormById, fetchWebpageById } from "@repo/provider";
 import { PageSkeleton } from "@repo/ui";
 import {WebsitePage} from "@repo/modules";
-import { fetchAppBootstrapData, fetchWebpageById } from "@repo/provider";
+import {
+	fetchAppBootstrapData,
+	fetchWebpageById,
+	plainLanguage,
+	plainLanguages
+} from "@repo/provider";
 
 async function WebsitePageContent({
 	params
@@ -20,12 +25,18 @@ async function WebsitePageContent({
 		return <p>Seite nicht gefunden</p>;
 	}
 
+	const languages = plainLanguages(webpage.module?.settings?.languages);
+	const defaultLanguage =
+		plainLanguage(webpage.module?.settings?.default_language ?? "") ??
+		languages[0] ??
+		"de";
+
 	return (
 		<WebsitePage
 			webpageId={webpage.objectId}
 			moduleId={webpage.module.objectId}
-			languages={webpage?.module?.settings?.languages}
-			defaultLanguage={webpage?.module?.settings?.default_language}
+			languages={languages}
+			defaultLanguage={defaultLanguage}
 		/>
 	);
 }

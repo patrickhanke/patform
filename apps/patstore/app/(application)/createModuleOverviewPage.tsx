@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { fetchModuleForPage } from "./fetchModuleForPage";
 import { PageSkeleton } from "@repo/ui";
 import { ModuleOverviewProps, ModulePath } from "@repo/types";
+import { plainLanguage, plainLanguages } from "@repo/provider";
 
 type ModuleOverviewPageOptions<P extends ModulePath> = {
 	modulePath: P;
@@ -36,12 +37,18 @@ export function createModuleOverviewPage<P extends ModulePath>({
 			return <PageSkeleton title={fallbackTitle} />;
 		}
 
+		const languages = plainLanguages(module.settings.languages);
+		const defaultLanguage =
+			plainLanguage(module.settings.default_language) ??
+			languages[0] ??
+			"de";
+
 		return (
 			<Overview
 				module={module}
 				projectId={projectId}
-				languages={module.settings.languages}
-				defaultLanguage={module.settings.default_language}
+				languages={languages}
+				defaultLanguage={defaultLanguage}
 			/>
 		);
 	}

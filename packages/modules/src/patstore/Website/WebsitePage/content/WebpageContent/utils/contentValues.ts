@@ -102,6 +102,63 @@ export const entriesToMap = (
 ): Map<string, unknown> =>
 	new Map(entries.map(({ path, value }) => [path, value]));
 
+/** Language prefix on a stored path (`de.home.title`), including an older regional tag. */
+const LOCALE_PATH = /^(?:de|en)(?:-[A-Za-z]{2})?\./;
+
+const collectSchemaDefaults = (
+	schema: WebpageStructuredNodeMap,
+	prefix: string,
+	into: Map<string, unknown>
+) => {
+	for (const [key, node] of Object.entries(schema)) {
+		const path = buildPath(prefix, key);
+
+		if (isContainerNode(node)) {
+			collectSchemaDefaults(node.content, path, into);
+			continue;
+		}
+
+		if (node.default !== undefined) {
+			into.set(path, node.default);
+		}
+	}
+};
+
+/**
+ * Resolves the values shown in the editor the same way the website does
+ * (patstore-kit `getPageContent`):
+ * 1. schema `default`
+ * 2. unprefixed `page_data` entries (base values)
+ * 3. entries prefixed with the active language (`de.`, `en.`) override the base
+ *
+ * The result is keyed by full path (`prefix.` + schema path).
+ */
+export const buildEditorValues = (
+	schema: WebpageStructuredNodeMap,
+	entries: WebpageStructuredValueEntry[],
+	prefix = ""
+): Map<string, unknown> => {
+	const values = new Map<string, unknown>();
+	collectSchemaDefaults(schema, prefix, values);
+
+	for (const { path, value } of entries) {
+		if (LOCALE_PATH.test(path)) {
+			continue;
+		}
+		values.set(buildPath(prefix, path), value);
+	}
+
+	if (prefix) {
+		for (const { path, value } of entries) {
+			if (path.startsWith(`${prefix}.`)) {
+				values.set(path, value);
+			}
+		}
+	}
+
+	return values;
+};
+
 export const mergeStoredValues = (
 	defaults: Map<string, unknown>,
 	stored: WebpageStructuredValueEntry[]
@@ -203,18 +260,14 @@ export const updateCollectionItemField = (
 	return next;
 };
 
-const STRUCTURED_LANGUAGE_KEYS = {
-	"de-DE": true,
-	"en-GB": true
-} satisfies Record<LanguageValue, true>;
-
-const structuredLanguageKeys = Object.keys(
-	STRUCTURED_LANGUAGE_KEYS
-) as LanguageValue[];
+const structuredLanguageKeys = [
+	"de",
+	"en"
+] as const satisfies readonly LanguageValue[];
 
 export const isStructuredLanguagePath = (
 	path: string,
-	language: LanguageValue
+	language: LanguageValue | string
 ) => path === language || path.startsWith(`${language}.`);
 
 /** `default` entries have no language prefix. Other keys own `lang` and `lang.*`. */

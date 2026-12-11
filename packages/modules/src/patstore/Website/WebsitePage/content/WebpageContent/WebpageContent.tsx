@@ -9,10 +9,9 @@ import {
 	WebpageStructuredValueEntry
 } from "@repo/types";
 import { usePageData } from "@repo/ui";
-import { toLocaleKey } from "@repo/provider";
 import { FC, useCallback, useMemo } from "react";
 import { StructuredContentEditor } from "./content";
-import { entryMatchesSchemaKey } from "./utils/contentValues";
+import { isStructuredLanguagePath } from "./utils/contentValues";
 
 const isStructuredPageData = (
 	pageData: unknown
@@ -36,52 +35,19 @@ const isStructuredSchema = (
 const isNodeMap = (value: unknown): value is WebpageStructuredNodeMap =>
 	typeof value === "object" && value !== null && !Array.isArray(value);
 
-/**
- * Module languages may be short codes (`de`, `en`) or the previous English
- * code `en-EN`. `page_content` is keyed by locale (`de-DE`, `en-GB`) plus `default`.
- */
 const resolveSchemaKey = (
 	schema: WebpageStructuredSchema | undefined,
-	language?: string
+	language?: LanguageValue
 ): WebpageStructuredSchemaKey | undefined => {
 	if (!schema) {
 		return undefined;
 	}
 
-	const hasMap = (key: string) =>
-		isNodeMap(schema[key as WebpageStructuredSchemaKey]);
-
-	if (!language) {
-		return hasMap("default") ? "default" : undefined;
+	if (language && isNodeMap(schema[language])) {
+		return language;
 	}
 
-	const locale = toLocaleKey(language);
-	const candidates =
-		locale === "de-DE"
-			? ["de-DE", "de"]
-			: locale === "en-GB"
-				? ["en-GB", "en-EN", "en"]
-				: [locale];
-
-	const matchedCandidate = candidates.find((key) => hasMap(key));
-	if (matchedCandidate) {
-		return matchedCandidate as WebpageStructuredSchemaKey;
-	}
-
-	const normalized = locale.toLowerCase();
-	const match = Object.keys(schema).find((key) => {
-		if (key === "default") {
-			return false;
-		}
-		const lower = key.toLowerCase();
-		return lower === normalized || lower.startsWith(`${normalized.slice(0, 2)}-`);
-	});
-
-	if (match && hasMap(match)) {
-		return match as WebpageStructuredSchemaKey;
-	}
-
-	return hasMap("default") ? "default" : undefined;
+	return isNodeMap(schema.default) ? "default" : undefined;
 };
 
 const normalizePageContent = (
@@ -115,7 +81,7 @@ const normalizePageData = (
 
 const WebpageContent: FC<{
 	webpage: WebpageClass;
-	language?: LanguageValue | string;
+	language?: LanguageValue;
 }> = ({ webpage, language }) => {
 	const { data: webpageData, setData } = usePageData<Partial<WebpageClass>>(
 		{
@@ -156,16 +122,11 @@ const WebpageContent: FC<{
 	);
 
 	/**
-	 * Prefixed paths (`de-DE.home-news.eyebrow`) belong to that locale.
-	 * This page stores overrides without a prefix (`home-news.eyebrow`).
-	 * Keep that shape until a locale actually has prefixed entries.
+	 * Path prefix of the active language (`de.home-news.eyebrow`).
+	 * Unprefixed paths are the base values. Prefixed paths override them.
+	 * Without a language (single-language project) values stay unprefixed.
 	 */
-	const valuePrefix =
-		schemaKey &&
-		schemaKey !== "default" &&
-		savedValues.some((entry) => entryMatchesSchemaKey(entry.path, schemaKey))
-			? schemaKey
-			: "";
+	const valuePrefix = language ?? "";
 
 	const saveHandler = useCallback(
 		(values: WebpageStructuredValueEntry[]) => {
@@ -173,8 +134,7 @@ const WebpageContent: FC<{
 			const preserved = valuePrefix
 				? current.filter(
 						(entry) =>
-							!schemaKey ||
-							!entryMatchesSchemaKey(entry.path, schemaKey)
+							!isStructuredLanguagePath(entry.path, valuePrefix)
 					)
 				: current.filter(
 						(entry) =>
@@ -182,7 +142,7 @@ const WebpageContent: FC<{
 					);
 			setData("page_data", [...preserved, ...values]);
 		},
-		[schemaKey, setData, valuePrefix, webpageData?.page_data]
+		[setData, valuePrefix, webpageData?.page_data]
 	);
 
 	if (languageSchema === undefined) {

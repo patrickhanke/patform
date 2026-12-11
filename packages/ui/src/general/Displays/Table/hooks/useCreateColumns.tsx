@@ -131,7 +131,7 @@ const useCreateColumns = <T extends ColumnClasses>({
 	initialData,
 	disabledObject,
 	languages = [],
-	language = "de-DE"
+	language = "de"
 }: CreateColumnHookProps<T>) => {
 	const { updateData } = useDataHandlerSecure(useMasterKey);
 	const patstore = useContext(PatstoreAppContext);

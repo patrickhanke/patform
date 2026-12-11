@@ -1,4 +1,4 @@
-import { FC, useCallback, useMemo } from "react";
+import { FC, useCallback } from "react";
 import {
 	TableColumnEditString,
 	TableColumnEditStringTranslation,
@@ -10,7 +10,6 @@ import {
 import { TableColumnEditTextProps } from "./types";
 import { get, set } from "lodash";
 import { ClassTranslation } from "@repo/types";
-import { toLocaleKey } from "@repo/provider";
 
 export const TableColumnEditText: FC<TableColumnEditTextProps> = ({
 	type,
@@ -24,55 +23,32 @@ export const TableColumnEditText: FC<TableColumnEditTextProps> = ({
 	language,
 	info
 }) => {
-	const locales = useMemo(
-		() => [...new Set(languages.map((lang) => toLocaleKey(lang)))],
-		[languages]
-	);
-	const locale = language ? toLocaleKey(language) : undefined;
-
-	const normalizeTranslations = useCallback(
-		(source: ClassTranslation): ClassTranslation => {
-			const next = {} as ClassTranslation;
-			Object.entries(source || {}).forEach(([key, fields]) => {
-				const localeKey = toLocaleKey(key);
-				if (key === localeKey || !next[localeKey]) {
-					next[localeKey] = {
-						...(next[localeKey] || {}),
-						...(fields || {})
-					};
-				}
-			});
-			return next;
-		},
-		[]
-	);
-
 	const getTranslation = useCallback((): ClassTranslation => {
 		if (!translation) {
-			const defaultTranslation: ClassTranslation = {};
-			locales.forEach((lang) => {
+			const defaultTranslation = {} as ClassTranslation;
+			languages.forEach((lang) => {
 				set(defaultTranslation, `${lang}.${columnKey}`, value);
 			});
 			return defaultTranslation;
 		}
-		return normalizeTranslations(translation);
-	}, [translation, locales, columnKey, value, normalizeTranslations]);
+		return translation;
+	}, [translation, languages, columnKey, value]);
 
 	const handleChange = useCallback(
 		(key: string, nextValue: string | ClassTranslation) => {
 			if (key === "translations") {
-				const normalized = normalizeTranslations(
-					nextValue as ClassTranslation
-				);
-				onChange("translations", normalized);
+				const nextTranslation = nextValue as ClassTranslation;
+				onChange("translations", nextTranslation);
 				const columnValue =
-					(locale && get(normalized, `${locale}.${columnKey}`)) || "";
+					(language &&
+						get(nextTranslation, `${language}.${columnKey}`)) ||
+					"";
 				onChange(columnKey, columnValue);
 			} else {
 				onChange(columnKey, nextValue);
 			}
 		},
-		[onChange, locale, columnKey, normalizeTranslations]
+		[onChange, language, columnKey]
 	);
 
 	const handleFieldChange = useCallback(
@@ -82,7 +58,7 @@ export const TableColumnEditText: FC<TableColumnEditTextProps> = ({
 		[onChange, columnKey]
 	);
 
-	if (!isLink && locales.length > 1 && locale) {
+	if (!isLink && languages.length > 1 && language) {
 		switch (type) {
 			case "edit_string":
 				return (
@@ -92,8 +68,8 @@ export const TableColumnEditText: FC<TableColumnEditTextProps> = ({
 						isEditable={isEditable}
 						isLink={isLink}
 						onChange={handleChange}
-						languages={locales}
-						language={locale}
+						languages={languages}
+						language={language}
 					/>
 				);
 			case "edit_textfield":
@@ -103,8 +79,8 @@ export const TableColumnEditText: FC<TableColumnEditTextProps> = ({
 						columnKey={columnKey}
 						isEditable={isEditable}
 						onChange={handleChange}
-						languages={locales}
-						language={locale}
+						languages={languages}
+						language={language}
 					/>
 				);
 			case "texteditor":
@@ -113,8 +89,8 @@ export const TableColumnEditText: FC<TableColumnEditTextProps> = ({
 						value={getTranslation()}
 						columnKey={columnKey}
 						onChange={handleChange}
-						languages={locales}
-						language={locale}
+						languages={languages}
+						language={language}
 					/>
 				);
 			default:

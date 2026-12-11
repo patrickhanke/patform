@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { Form, SetPageData } from "@repo/ui";
 import { ModuleSettings } from "@repo/types";
-import { toLocaleKey } from "@repo/provider";
+import { languages, plainLanguage, plainLanguages } from "@repo/provider";
 
 const LanguageSettings = ({
 	setData,
@@ -10,6 +10,11 @@ const LanguageSettings = ({
 	setData: SetPageData<ModuleSettings>;
 	settings: ModuleSettings;
 }) => {
+	const selectedLanguages = useMemo(
+		() => plainLanguages(settings?.languages),
+		[settings?.languages]
+	);
+
 	const formFields = useMemo(() => {
 		return [
 			{
@@ -18,11 +23,11 @@ const LanguageSettings = ({
 				name: "languages",
 				type: "select",
 				label: "Sprachen",
-				value: settings?.languages?.map((lang) => toLocaleKey(lang)),
-				select_options: [
-					{ label: "Deutsch", value: "de-DE" },
-					{ label: "Englisch", value: "en-GB" }
-				],
+				value: selectedLanguages,
+				select_options: languages.map((language) => ({
+					label: language.label,
+					value: language.value
+				})),
 				isMulti: true,
 				dataType: "string",
 				width: 240
@@ -34,18 +39,15 @@ const LanguageSettings = ({
 				type: "select",
 				label: "Standardsprache",
 				value: settings?.default_language
-					? toLocaleKey(settings.default_language)
+					? plainLanguage(settings.default_language)
 					: settings?.default_language,
-				select_options: [
-					{ label: "Deutsch", value: "de-DE", disabled: false },
-					{
-						label: "Englisch",
-						value: "en-GB",
-						disabled: !settings?.languages?.some(
-							(lang) => toLocaleKey(lang) === "en-GB"
-						)
-					}
-				],
+				select_options: languages.map((language) => ({
+					label: language.label,
+					value: language.value,
+					disabled:
+						language.value === "en" &&
+						!selectedLanguages.includes("en")
+				})),
 				dataType: "string",
 				width: 240
 			},
@@ -60,7 +62,7 @@ const LanguageSettings = ({
 				disabled: !settings.languages || settings?.languages?.length > 2
 			}
 		];
-	}, [settings, settings?.languages?.length]);
+	}, [selectedLanguages, settings]);
 
 	return (
 		<Form

@@ -28,6 +28,8 @@ const NewsOverview = ({
 	defaultLanguage
 }: ModuleOverviewProps<"/entries">) => {
 	console.log(module);
+	console.log(languages);
+	console.log(defaultLanguage);
 	const { deleteData } = useDataHandler();
 	const [filters, setFilters] = useState<Filter[]>([]);
 	const { pageStates, setActivePage, activePage } = useFindCategoryPageStates(
@@ -75,6 +77,7 @@ const NewsOverview = ({
 		language
 	});
 	const { data: pageRows } = usePageData<NewsClass[]>();
+
 
 	const pageHeaderButtons = useMemo(
 		() => [

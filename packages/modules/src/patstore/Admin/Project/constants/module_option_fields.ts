@@ -9,7 +9,7 @@ export const module_option_fields: ModuleOptionsField = {
 		settings: {
 			categories: [],
 			languages: [],
-			default_language: "de-DE"
+			default_language: "de"
 		},
 		fields: [],
 		data_fields: [],
@@ -44,7 +44,7 @@ export const module_option_fields: ModuleOptionsField = {
 		settings: {
 			categories: [],
 			languages: [],
-			default_language: "de-DE"
+			default_language: "de"
 		},
 		fields: [],
 		data_fields: [],
@@ -62,7 +62,7 @@ export const module_option_fields: ModuleOptionsField = {
 		settings: {
 			categories: [],
 			languages: [],
-			default_language: "de-DE"
+			default_language: "de"
 		},
 		fields: [],
 		data_fields: [],
@@ -80,7 +80,7 @@ export const module_option_fields: ModuleOptionsField = {
 		settings: {
 			categories: [],
 			languages: [],
-			default_language: "de-DE"
+			default_language: "de"
 		},
 		fields: [],
 		data_fields: [],
@@ -98,7 +98,7 @@ export const module_option_fields: ModuleOptionsField = {
 		settings: {
 			categories: [],
 			languages: [],
-			default_language: "de-DE"
+			default_language: "de"
 		},
 		fields: [],
 		data_fields: [],
@@ -116,7 +116,7 @@ export const module_option_fields: ModuleOptionsField = {
 		settings: {
 			categories: [],
 			languages: [],
-			default_language: "de-DE"
+			default_language: "de"
 		},
 		fields: [],
 		data_fields: [],
@@ -134,7 +134,7 @@ export const module_option_fields: ModuleOptionsField = {
 		settings: {
 			categories: [],
 			languages: [],
-			default_language: "de-DE"
+			default_language: "de"
 		},
 		fields: [],
 		data_fields: [],
@@ -152,7 +152,7 @@ export const module_option_fields: ModuleOptionsField = {
 		settings: {
 			categories: [],
 			languages: [],
-			default_language: "de-DE"
+			default_language: "de"
 		},
 		fields: [],
 		data_fields: [],
@@ -170,7 +170,7 @@ export const module_option_fields: ModuleOptionsField = {
 		settings: {
 			categories: [],
 			languages: [],
-			default_language: "de-DE"
+			default_language: "de"
 		},
 		data_fields: [
 			{
@@ -211,7 +211,7 @@ export const module_option_fields: ModuleOptionsField = {
 		settings: {
 			categories: [],
 			languages: [],
-			default_language: "de-DE"
+			default_language: "de"
 		},
 		fields: [],
 		data_fields: [],
@@ -229,7 +229,7 @@ export const module_option_fields: ModuleOptionsField = {
 		settings: {
 			categories: [],
 			languages: [],
-			default_language: "de-DE"
+			default_language: "de"
 		},
 		fields: [],
 		data_fields: [],
@@ -248,7 +248,7 @@ export const module_option_fields: ModuleOptionsField = {
 		settings: {
 			categories: [],
 			languages: [],
-			default_language: "de-DE"
+			default_language: "de"
 		},
 		fields: [],
 		data_fields: [],
@@ -266,7 +266,7 @@ export const module_option_fields: ModuleOptionsField = {
 		settings: {
 			categories: [],
 			languages: [],
-			default_language: "de-DE"
+			default_language: "de"
 		},
 		fields: [],
 		data_fields: [],
@@ -284,7 +284,7 @@ export const module_option_fields: ModuleOptionsField = {
 		settings: {
 			categories: [],
 			languages: [],
-			default_language: "de-DE"
+			default_language: "de"
 		},
 		fields: [],
 		data_fields: [],
@@ -302,7 +302,7 @@ export const module_option_fields: ModuleOptionsField = {
 		settings: {
 			categories: [],
 			languages: [],
-			default_language: "de-DE"
+			default_language: "de"
 		},
 		fields: [],
 		data_fields: [],
@@ -337,7 +337,7 @@ export const module_option_fields: ModuleOptionsField = {
 		settings: {
 			categories: [],
 			languages: [],
-			default_language: "de-DE"
+			default_language: "de"
 		},
 		fields: [],
 		data_fields: [],
@@ -355,7 +355,7 @@ export const module_option_fields: ModuleOptionsField = {
 		settings: {
 			categories: [],
 			languages: [],
-			default_language: "de-DE"
+			default_language: "de"
 		},
 		fields: [],
 		data_fields: [],
@@ -373,7 +373,7 @@ export const module_option_fields: ModuleOptionsField = {
 		settings: {
 			categories: [],
 			languages: [],
-			default_language: "de-DE"
+			default_language: "de"
 		},
 		fields: [],
 		data_fields: [],
@@ -392,7 +392,7 @@ export const module_option_fields: ModuleOptionsField = {
 		settings: {
 			categories: [],
 			languages: [],
-			default_language: "de-DE"
+			default_language: "de"
 		},
 		fields: [],
 		data_fields: [],
@@ -414,7 +414,7 @@ export const module_option_fields: ModuleOptionsField = {
 		settings: {
 			categories: [],
 			languages: [],
-			default_language: "de-DE"
+			default_language: "de"
 		},
 		fields: [],
 		data_fields: [],
@@ -433,7 +433,7 @@ export const module_option_fields: ModuleOptionsField = {
 		settings: {
 			categories: [],
 			languages: [],
-			default_language: "de-DE"
+			default_language: "de"
 		},
 		fields: [],
 		data_fields: [],
@@ -452,7 +452,7 @@ export const module_option_fields: ModuleOptionsField = {
 		settings: {
 			categories: [],
 			languages: [],
-			default_language: "de-DE"
+			default_language: "de"
 		},
 		fields: [],
 		data_fields: [],

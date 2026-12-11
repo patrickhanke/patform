@@ -5,7 +5,7 @@ import { WebpageStructuredNodeMap } from "@repo/types";
 import { FC, useCallback, useMemo } from "react";
 import {
 	addCollectionItem,
-	entriesToMap,
+	buildEditorValues,
 	removeCollectionItem,
 	serializeValues
 } from "../../utils/contentValues";
@@ -19,7 +19,10 @@ const StructuredContentEditor: FC<StructuredContentEditorProps> = ({
 	language
 }) => {
 	const pathPrefix = language ?? "";
-	const valuesMap = useMemo(() => entriesToMap(savedValues), [savedValues]);
+	const valuesMap = useMemo(
+		() => buildEditorValues(schema, savedValues, pathPrefix),
+		[schema, savedValues, pathPrefix]
+	);
 
 	const persistValues = useCallback(
 		(nextMap: Map<string, unknown>) => {

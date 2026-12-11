@@ -1,9 +1,10 @@
 "use client";
 
-import { usePageData } from "@repo/ui";
+import { Divider, usePageData } from "@repo/ui";
 import { AppModuleEditSettingsProps } from "./types";
 import { AppModuleEditCategories, AppModuleSettings } from "./content";
 import { ModuleSettings } from "@repo/types";
+import { LanguageSettings } from "./content/AppModuleSettings";
 
 const AppModuleEditSettings = ({
 	objectId,
@@ -23,13 +24,19 @@ const AppModuleEditSettings = ({
 	}
 
 	return (
-		<div className="content_element">
-			<AppModuleEditCategories
-				settingKey="categories"
-				setData={setData}
-				settings={data.settings}
-			/>
-		</div>
+		<>
+			<div className="content_element">
+				<AppModuleEditCategories
+					settingKey="categories"
+					setData={setData}
+					settings={data.settings}
+				/>
+			</div>
+			<Divider />
+			<div className="content_element">
+				<LanguageSettings setData={setData} settings={data.settings} />
+			</div>
+		</>
 	);
 };
 

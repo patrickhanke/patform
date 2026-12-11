@@ -6,11 +6,7 @@ import { isArray } from "lodash-es";
 import CreateClass from "../content/CreateClass";
 import { PageHeaderButton, PageHeaderScrollProps } from "../types";
 import "../styles.scss";
-import {
-	languages_short,
-	toLocaleKey,
-	useUnsavedChangesGuard
-} from "@repo/provider";
+import { languages_short, useUnsavedChangesGuard } from "@repo/provider";
 import { PageState } from "@repo/types";
 import { SwitchButtons } from "@repo/ui";
 
@@ -47,16 +43,13 @@ const PageHeaderScroll: FC<PageHeaderScrollProps> = ({
 	};
 
 	const languageButtons =
-		languages?.map((language) => {
-			const locale = toLocaleKey(language);
-			return {
-				value: locale,
-				label:
-					languages_short.find((l) => l.value === locale)?.label ||
-					"",
-				disabled: false
-			};
-		}) || [];
+		languages?.map((language) => ({
+			value: language,
+			label:
+				languages_short.find((l) => l.value === language)?.label ||
+				language.toUpperCase(),
+			disabled: false
+		})) || [];
 
 	return (
 		<div className="pageheader_scroll_content">
@@ -68,8 +61,7 @@ const PageHeaderScroll: FC<PageHeaderScrollProps> = ({
 					{languages && languages.length > 1 && (
 						<SwitchButtons
 							currentStates={languageButtons?.find(
-								(l) =>
-									activeLang && l.value === toLocaleKey(activeLang)
+								(l) => activeLang && l.value === activeLang
 							)}
 							buttonStates={languageButtons}
 							changeHandler={(language) =>

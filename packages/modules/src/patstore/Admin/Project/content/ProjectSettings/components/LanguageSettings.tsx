@@ -1,7 +1,12 @@
 import React, { useMemo } from "react";
 import { Form } from "@repo/ui";
 import { ApolloRefetch, PatstoreProject } from "@repo/types";
-import { toLocaleKey, useDataHandler } from "@repo/provider";
+import {
+	languages,
+	plainLanguage,
+	plainLanguages,
+	useDataHandler
+} from "@repo/provider";
 
 const LanguageSettings = ({
 	project,
@@ -12,6 +17,11 @@ const LanguageSettings = ({
 }) => {
 	const { updateData } = useDataHandler();
 
+	const selectedLanguages = useMemo(
+		() => plainLanguages(project?.settings?.languages),
+		[project?.settings?.languages]
+	);
+
 	const formFields = useMemo(() => {
 		return [
 			{
@@ -20,13 +30,11 @@ const LanguageSettings = ({
 				name: "settings.languages",
 				type: "select",
 				label: "Sprachen",
-				value: project?.settings?.languages?.map((lang) =>
-					toLocaleKey(lang)
-				),
-				select_options: [
-					{ label: "Deutsch", value: "de-DE" },
-					{ label: "Englisch", value: "en-GB" }
-				],
+				value: selectedLanguages,
+				select_options: languages.map((language) => ({
+					label: language.label,
+					value: language.value
+				})),
 				isMulti: true,
 				dataType: "string",
 				width: 240
@@ -38,23 +46,20 @@ const LanguageSettings = ({
 				type: "select",
 				label: "Standardsprache",
 				value: project?.settings?.default_language
-					? toLocaleKey(project.settings.default_language)
+					? plainLanguage(project.settings.default_language)
 					: project?.settings?.default_language,
-				select_options: [
-					{ label: "Deutsch", value: "de-DE", disabled: false },
-					{
-						label: "Englisch",
-						value: "en-GB",
-						disabled: !project?.settings?.languages?.some(
-							(lang) => toLocaleKey(lang) === "en-GB"
-						)
-					}
-				],
+				select_options: languages.map((language) => ({
+					label: language.label,
+					value: language.value,
+					disabled:
+						language.value === "en" &&
+						!selectedLanguages.includes("en")
+				})),
 				dataType: "string",
 				width: 240
 			}
 		];
-	}, [project]);
+	}, [project, selectedLanguages]);
 	return (
 		<Form
 			fields={formFields}

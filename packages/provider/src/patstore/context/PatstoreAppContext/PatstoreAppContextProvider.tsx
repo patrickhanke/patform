@@ -12,6 +12,7 @@ import {
 import { usePathname } from "next/navigation";
 import { axiosclient } from "../../../general";
 import { useRoleForUser } from "../../../general/hooks/useRoleForUser";
+import { plainLanguage, plainLanguages } from "../../constants/languages";
 
 const PatstoreAppContextProvider = ({
 	project,
@@ -89,8 +90,14 @@ const PatstoreAppContextProvider = ({
 		return { ...matchedRole, access: roleAccess };
 	}, [matchedRole, roleAccess]);
 
-	const appContextObject = useMemo(
-		() => ({
+	const appContextObject = useMemo(() => {
+		const languages = plainLanguages(project?.settings?.languages);
+		const defaultLanguage =
+			plainLanguage(project?.settings?.default_language ?? "") ??
+			languages[0] ??
+			"de";
+
+		return {
 			pageTitle,
 			setPageTitle,
 			project,
@@ -99,11 +106,10 @@ const PatstoreAppContextProvider = ({
 			user,
 			userLoading: !user.objectId ? true : false,
 			modules: project.modules,
-			defaultLanguage: project?.settings?.default_language ?? "de-DE",
-			languages: project?.settings?.languages || ["de-DE"]
-		}),
-		[pageTitle, project, currentModule, user, userRole]
-	);
+			defaultLanguage,
+			languages: languages.length > 0 ? languages : [defaultLanguage]
+		};
+	}, [pageTitle, project, currentModule, user, userRole]);
 
 	return (
 		<PatstoreAppContext.Provider value={appContextObject}>

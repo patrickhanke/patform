@@ -40,7 +40,7 @@ const Table: React.FC<TableTypes> = ({
 	filterColumns,
 	exportColumns = [],
 	rowIdResolver,
-	language = "de-DE",
+	language = "de",
 	changeLanguage,
 	languages
 }) => {
