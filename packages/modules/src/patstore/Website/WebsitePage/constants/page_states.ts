@@ -14,7 +14,7 @@ const page_states: readonly PageState[] = [
 	{
 		value: "seo",
 		label: "SEO",
-		disabled: false
+		disabled: true
 	}
 ] as const;
 

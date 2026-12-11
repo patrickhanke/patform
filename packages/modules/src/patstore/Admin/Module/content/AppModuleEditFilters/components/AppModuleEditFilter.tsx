@@ -9,6 +9,20 @@ import generateFieldTypes from "../functions/generateFieldTypes";
 import { ModuleField, ModuleFilterType } from "@repo/types";
 import CreateOptions from "./CreateOptions";
 
+type FilterFieldOption = {
+	value: string;
+	label: string;
+	type: ModuleFilterType;
+	connected_class?: string;
+	isModule?: boolean;
+};
+
+const isFieldOption = (option: unknown): option is FilterFieldOption => {
+	if (!option || typeof option !== "object") return false;
+	const candidate = option as FilterFieldOption;
+	return typeof candidate.value === "string" && !!candidate.type;
+};
+
 const AppModuleEditFilter: FC<AppModuleEditFilterProps> = ({
 	filter,
 	onChange,
@@ -39,42 +53,52 @@ const AppModuleEditFilter: FC<AppModuleEditFilterProps> = ({
 		[]
 	);
 
-	const filterSelectOptions = useMemo(() => {
+	const fieldOptions = useMemo(() => {
 		const fields: ModuleField[] = generateInitialFields([], modulePath);
-
-		const fieldArray: {
-			value: string;
-			label: string;
-			type: ModuleFilterType;
-		}[] = [
-			{
-				value: "label",
-				label: "Label",
-				type: "string"
-			},
-			{
-				value: "data",
-				label: "Data",
-				type: "search"
-			},
-			{
-				value: "settings",
-				label: "Settings",
-				type: "search"
-			}
+		const fieldArray: FilterFieldOption[] = [
+			{ value: "label", label: "Label", type: "string" },
+			{ value: "data", label: "Data", type: "search" },
+			{ value: "settings", label: "Settings", type: "search" }
 		];
+
 		fields.forEach((field) => {
 			const type = generateFieldTypes(field.type);
 			if (type) {
 				fieldArray.push({
 					value: field.id,
 					label: field.label,
-					type: type
+					type
 				});
 			}
 		});
+
 		return fieldArray;
 	}, [modulePath]);
+
+	const moduleOptions = useMemo<FilterFieldOption[]>(
+		() =>
+			modules.map((item) => ({
+				value: `module:${item.value}`,
+				label: item.label,
+				type: "ids",
+				connected_class: item.connected_class,
+				isModule: true
+			})),
+		[modules]
+	);
+
+	const fieldSelectOptions = useMemo(
+		() =>
+			[
+				fieldOptions.length
+					? { label: "Felder", options: fieldOptions }
+					: null,
+				moduleOptions.length
+					? { label: "Module", options: moduleOptions }
+					: null
+			].filter((group) => group !== null),
+		[fieldOptions, moduleOptions]
+	);
 
 	const operatorTemplateOptions = useMemo(() => {
 		const options: NonNullable<
@@ -115,6 +139,55 @@ const AppModuleEditFilter: FC<AppModuleEditFilterProps> = ({
 		return options;
 	}, [localFilter.field, settingsFields, dataFields, additionnalFields]);
 
+	const selectField = useCallback((option: unknown) => {
+		if (!isFieldOption(option)) return;
+
+		setLocalFilter((current) => {
+			const next = cloneDeep(current);
+
+			if (option.isModule && option.connected_class) {
+				next.field = "categories";
+				next.type = "ids";
+				next.operator = "in";
+				next.options = { class_name: option.connected_class };
+				return next;
+			}
+
+			next.field = option.value;
+			next.type = option.type;
+			if (next.options?.class_name) {
+				const rest = { ...next.options };
+				delete rest.class_name;
+				if (Object.keys(rest).length === 0) {
+					delete next.options;
+				} else {
+					next.options = rest;
+				}
+			}
+			const operators = filterOperators(option.type);
+			if (!operators.some((item) => item.value === next.operator)) {
+				next.operator = (operators[0]?.value ||
+					"equalTo") as ModuleFilter["operator"];
+			}
+			return next;
+		});
+	}, []);
+
+	const selectedModule =
+		localFilter.field === "categories" && localFilter.type === "ids"
+			? moduleOptions.find(
+					(item) =>
+						item.connected_class === localFilter.options?.class_name
+				) || null
+			: null;
+	const selectedField =
+		selectedModule ||
+		fieldOptions.find((item) => item.value === localFilter.field) ||
+		null;
+	const classIsSetByModule = Boolean(
+		selectedModule && localFilter.options?.class_name
+	);
+
 	return (
 		<div>
 			<h3>{localFilter.label || localFilter.field || "Neuer Filter"}</h3>
@@ -130,15 +203,9 @@ const AppModuleEditFilter: FC<AppModuleEditFilterProps> = ({
 			<div>
 				<Select
 					label="Feld"
-					options={filterSelectOptions}
-					value={
-						filterSelectOptions.find(
-							(item) => item.value === localFilter.field
-						) || null
-					}
-					onChange={(e) => {
-						changeHandler(["field", "type"], [e.value, e.type]);
-					}}
+					options={fieldSelectOptions}
+					value={selectedField}
+					onChange={selectField}
 				/>
 			</div>
 			<div>
@@ -147,12 +214,16 @@ const AppModuleEditFilter: FC<AppModuleEditFilterProps> = ({
 					label="Operator"
 					options={filterOperators(localFilter.type)}
 					value={localFilter.operator}
-					onChange={(e) => changeHandler(["operator"], [e.value])}
+					onChange={(option) => {
+						if (!option?.value) return;
+						changeHandler(["operator"], [option.value]);
+					}}
 				/>
 			</div>
-			{localFilter.type === "pointer" ||
-			localFilter.type === "id" ||
-			localFilter.type === "ids" ? (
+			{(localFilter.type === "pointer" ||
+				localFilter.type === "id" ||
+				localFilter.type === "ids") &&
+			!classIsSetByModule ? (
 				<div>
 					<Select
 						label="Pointer Klasse"
@@ -164,17 +235,18 @@ const AppModuleEditFilter: FC<AppModuleEditFilterProps> = ({
 									localFilter.options?.class_name
 							) || null
 						}
-						onChange={(e) =>
+						onChange={(option) => {
+							if (!option?.connected_class) return;
 							changeHandler(
 								["options"],
 								[
 									{
 										...localFilter.options,
-										class_name: e.connected_class
+										class_name: option.connected_class
 									}
 								]
-							)
-						}
+							);
+						}}
 					/>
 				</div>
 			) : null}
@@ -192,18 +264,19 @@ const AppModuleEditFilter: FC<AppModuleEditFilterProps> = ({
 									localFilter.options?.search_path
 							) || null
 						}
-						onChange={(e) =>
+						onChange={(option) => {
+							if (!option) return;
 							changeHandler(
 								["options"],
 								[
 									{
 										...localFilter.options,
-										search_path: e.search_path,
-										type: e.type
+										search_path: option.search_path,
+										type: option.type
 									}
 								]
-							)
-						}
+							);
+						}}
 					/>
 					{localFilter.options?.type === "select" && (
 						<div>
@@ -222,8 +295,8 @@ const AppModuleEditFilter: FC<AppModuleEditFilterProps> = ({
 						<label>Feste Werte</label>
 						<StatelessToggle
 							value={localFilter.options?.fixed || false}
-							onChange={(e) =>
-								changeHandler(["options.fixed"], [e])
+							onChange={(value) =>
+								changeHandler(["options.fixed"], [value])
 							}
 						/>
 					</div>

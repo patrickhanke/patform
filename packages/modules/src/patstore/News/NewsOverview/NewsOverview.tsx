@@ -27,9 +27,6 @@ const NewsOverview = ({
 	languages,
 	defaultLanguage
 }: ModuleOverviewProps<"/entries">) => {
-	console.log(module);
-	console.log(languages);
-	console.log(defaultLanguage);
 	const { deleteData } = useDataHandler();
 	const [filters, setFilters] = useState<Filter[]>([]);
 	const { pageStates, setActivePage, activePage } = useFindCategoryPageStates(
@@ -92,8 +89,6 @@ const NewsOverview = ({
 		],
 		[selectedRows, module.name]
 	);
-
-	console.log(data);
 
 	return (
 		<Page
